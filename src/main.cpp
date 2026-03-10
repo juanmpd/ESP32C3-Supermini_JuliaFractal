@@ -155,7 +155,7 @@ void setup() {
   tft.setRotation(3);
   tft.fillScreen(TFT_BLACK);
   ledcAttach(TFT_BL, 5000, 8);  // Frecuencia 5 kHz, resolución 8 bits (0–255)
-  ledcWrite(TFT_BL, 50);        // 0-100 Brightness value for the display
+  ledcWrite(TFT_BL, 50);        // 0-255 Brightness value for the display
 
   // Memory allocation. First bigger block, to try to minimize the risk of 
   // not succeeding due to memory fragmentation preventing it.
