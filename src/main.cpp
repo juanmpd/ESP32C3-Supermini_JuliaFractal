@@ -133,11 +133,11 @@ void computeJuliaWithFixedPoint(float fc_r, float fc_i, float zoom) {
     }
 }
 
-void dumpJuliaBufferToDisplay(colorFunction *fColor) {
+void dumpJuliaBufferToDisplay(colorFunction *fColor, uint8_t offset = 0) {
   uint16_t *pDisplayBuffer = DISPLAY_BUFFER;
   uint8_t *pJuliaBuffer = JULIA_BUFFER;
   for (int i=WIDTH*HEIGHT; i>0; i--) {
-    *pDisplayBuffer++ = fColor(*pJuliaBuffer++);
+    *pDisplayBuffer++ = fColor((offset+*pJuliaBuffer++));
   }
   tft.pushImage(0, 0, WIDTH, HEIGHT, DISPLAY_BUFFER);
 }
@@ -191,7 +191,9 @@ void loop() {
   size_t numFuncionesColor = sizeof(fColor) / sizeof(fColor[0]);
 
   for (int c=0; c<numFuncionesColor; c++) {
-    dumpJuliaBufferToDisplay(fColor[c]);
+    for (int offset=0; offset<=255; offset++){
+      dumpJuliaBufferToDisplay(fColor[c], offset);
+    }
     tft.setTextColor(TFT_BLUE, TFT_BLUE); // Do not plot the background colour
     tft.drawString(String(" Zoom = ") + zoom, 0, 0, 2);  // Draw text using font 2
     tft.drawString(String(" t = ") + t + " ms", 0, 16, 2);
