@@ -9,7 +9,7 @@ public:
     virtual ~ColorMap();
 
     void reset(Color initialColor);
-    virtual void initializeWithDefaultGradient();
+    virtual void initializeToMimicBaseExampleColorMap();
     void addGradientTo(Color targetColor, uint16_t steps);
     void addGradientToCloseLoop(uint16_t steps);
     virtual Color getColor(uint16_t index) const;
@@ -17,6 +17,6 @@ public:
 
 protected:
     uint16_t mapSize;
-    Color colorMap[512];
+    Color colorMap[1024];
     TFT_eSPI& tft;
 };

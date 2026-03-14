@@ -16,9 +16,13 @@ void ColorMap::reset(Color initialColor) {
     colorMap[0] = initialColor;
 }
 
-void ColorMap::initializeWithDefaultGradient() {
+void ColorMap::initializeToMimicBaseExampleColorMap() {
     /*
-      Mimics original logic, that was:
+      Mimics map colour logic from this example:
+        https://github.com/Bodmer/TFT_eSPI/blob/master/examples/Generic/Julia_Set/Julia_Set.ino
+      That was in turn based on this:
+        https://github.com/OpenHDZ/Arduino-experimentation     
+      That map color logic could be reduced to this:
       uint16_t col;
         if (i <= 170) {
             col = tft.color565(255, map(i,85,170,255,0), 0);
@@ -30,7 +34,7 @@ void ColorMap::initializeWithDefaultGradient() {
     // if (i <= 170) { col = tft.color565(255, map(i,85,170,255,0), 0); }
     // Omite el mapeo de 0 a 85... pero así es como estaba
     // En realidad eso causaba que en 0 empezara en 254, (510, pero color565 luego hacía una mascara)
-    // bajando hasta 2 en el 84, saltando a 255 en el 85, para acabar bajando hasta 0 en el 170 
+    // bajando hasta 2 en el 84, saltando de golpe a 255 en el 85, para acabar bajando hasta 0 en el 170 
     reset(tft.color565(255, 254, 0));
     addGradientTo(tft.color565(255, 2, 0), 84);
     addGradientTo(tft.color565(255, 255, 0), 1);
@@ -41,8 +45,10 @@ void ColorMap::initializeWithDefaultGradient() {
 
 void ColorMap::addGradientTo(Color targetColor, uint16_t steps) {
     if (mapSize + steps > sizeof(colorMap) / sizeof(Color)) {
+        tft.fillScreen(TFT_BLACK);
         tft.setTextColor(TFT_BLUE, TFT_BLUE);
         tft.drawString(String("Not enough space to add the gradient"), 0, 0, 2);
+        delay(2000);
         return;
     }
     Color lastColor = colorMap[mapSize - 1];

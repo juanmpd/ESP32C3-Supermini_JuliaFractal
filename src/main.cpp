@@ -135,7 +135,7 @@ void setup() {
   tft.setRotation(3);
   tft.fillScreen(TFT_BLACK);
   ledcAttach(TFT_BL, 5000, 8);  // Frecuencia 5 kHz, resolución 8 bits (0–255)
-  ledcWrite(TFT_BL, 50);        // 0-255 Brightness value for the display
+  ledcWrite(TFT_BL, 255);        // 0-255 Brightness value for the display
 
   // Memory allocation. First bigger block, to try to minimize the risk of 
   // not succeeding due to memory fragmentation preventing it.
@@ -154,13 +154,19 @@ void setup() {
   }
 
   myColorMap = new ColorMap(tft);
-  myColorMap->initializeWithDefaultGradient();
-  myColorMap->addGradientTo(TFT_SKYBLUE, 85);
-  myColorMap->addGradientTo(TFT_GREENYELLOW, 85);
+  myColorMap->reset(tft.color565(255, 255, 255));
+  myColorMap->addGradientTo(tft.color565(255, 0, 0), 85);
+  myColorMap->addGradientTo(tft.color565(255, 128, 0), 85);
+  myColorMap->addGradientTo(tft.color565(0, 128, 0), 85);
+  myColorMap->addGradientTo(tft.color565(0, 255, 255), 85);
+  myColorMap->addGradientTo(tft.color565(0, 0, 255), 85);
+  myColorMap->addGradientTo(tft.color565(255, 0, 255), 85);
+  myColorMap->addGradientTo(tft.color565(255, 255, 255), 85);
+  myColorMap->addGradientTo(tft.color565(0,0,0), 85);
   myColorMap->addGradientToCloseLoop(85);
 }
 
-static float zoom = 0.5;
+static float zoom = 0.5*1.5;
 void loop() {
   if (!DISPLAY_BUFFER || !JULIA_BUFFER) {
     // Memory could not be allocated. Maybe it is fragmented
@@ -174,10 +180,14 @@ void loop() {
 
   for (int offset=0; offset < myColorMap->getMapSize(); offset++){
     dumpJuliaBufferToDisplay(*myColorMap, offset);
+    /*
+      tft.setTextColor(TFT_BLUE, TFT_WHITE, true);
+      tft.drawString(String(" Zoom = ") + zoom, 0, 0, 2);  // Draw text using font 2
+      tft.drawString(String(" Color offset = ") + offset, 0, 16, 2);  // Draw text using font 2
+      tft.drawString(String(" t = ") + t + " ms", 0, 32, 2);
+      delay(1000);
+    */
   }
-  tft.setTextColor(TFT_BLUE, TFT_BLUE); // Do not plot the background colour
-  tft.drawString(String(" Zoom = ") + zoom, 0, 0, 2);  // Draw text using font 2
-  tft.drawString(String(" t = ") + t + " ms", 0, 16, 2);
 
   zoom *= 1.5;
   if (zoom > 100) zoom = 0.5;
