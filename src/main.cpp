@@ -18,6 +18,8 @@
 
 #include <TFT_eSPI.h>       // Hardware-specific library
 
+#include "ColorMap.hpp"
+
 TFT_eSPI tft = TFT_eSPI();  // Invoke custom library
 static int WIDTH;
 static int HEIGHT;
@@ -45,30 +47,7 @@ static inline fixed fixed_mul(fixed a, fixed b) {
 // COLOUR FUNCTIONS -------------------------------------------------------------------------
 //
 
-typedef uint16_t colorFunction(uint8_t);
-
-uint16_t fColEjemploOriginal(uint8_t i){
-  uint16_t col;
-  if (i <= 170) {
-    // Omite el mapeo de 0 a 85... pero así es como estaba
-    col = tft.color565(255, map(i,85,170,255,0), 0);
-  } else {
-    col = tft.color565(map(i,171,255,255,0),0,0);
-  }
-  return col;
-}
-
-uint16_t fColor1(uint8_t i){
-  uint16_t col;
-  if (i <= 85) {
-    col = tft.color565(255,map(i,0,85,255,0),0);
-  } else if (i <= 170) {
-    col = tft.color565(map(i,85,170,255,0),map(i,85,170,0,255),map(i,85,170,0,255));
-  } else {
-    col = tft.color565(map(i,171,255,0,255),map(i,171,255,255,0),0);
-  }
-  return col;
-}
+ColorMap *myColorMap;
 
 //
 // COMPUTING JULIA FRACTAL ------------------------------------------------------------------
@@ -134,11 +113,11 @@ void computeJuliaWithFixedPoint(float fc_r, float fc_i, float zoom) {
     }
 }
 
-void dumpJuliaBufferToDisplay(colorFunction *fColor, uint8_t offset = 0) {
+void dumpJuliaBufferToDisplay(ColorMap& colorMap, uint8_t offset = 0) {
   uint16_t *pDisplayBuffer = DISPLAY_BUFFER;
   uint8_t *pJuliaBuffer = JULIA_BUFFER;
   for (int i=WIDTH*HEIGHT; i>0; i--) {
-    *pDisplayBuffer++ = fColor((offset+*pJuliaBuffer++));
+    *pDisplayBuffer++ = colorMap.getColor((offset+*pJuliaBuffer++));
   }
   tft.pushImage(0, 0, WIDTH, HEIGHT, DISPLAY_BUFFER);
 }
@@ -173,6 +152,9 @@ void setup() {
     memset(DISPLAY_BUFFER, 0, dispBufferSize);
     memset(JULIA_BUFFER, 0, juliaBufferSize);
   }
+
+  myColorMap = new ColorMap(tft);
+  myColorMap->initializeWithDefaultGradient();
 }
 
 static float zoom = 0.5;
@@ -187,18 +169,12 @@ void loop() {
   computeJuliaWithFixedPoint(-0.8, +0.156, zoom);
   unsigned long t = millis() - t0;
 
-  // colorFunction *fColor[] = {fColEjemploOriginal, fColor1}; 
-  colorFunction *fColor[] = {fColEjemploOriginal}; 
-  size_t numFuncionesColor = sizeof(fColor) / sizeof(fColor[0]);
-
-  for (int c=0; c<numFuncionesColor; c++) {
-    for (int offset=0; offset<=255; offset++){
-      dumpJuliaBufferToDisplay(fColor[c], offset);
-    }
-    tft.setTextColor(TFT_BLUE, TFT_BLUE); // Do not plot the background colour
-    tft.drawString(String(" Zoom = ") + zoom, 0, 0, 2);  // Draw text using font 2
-    tft.drawString(String(" t = ") + t + " ms", 0, 16, 2);
+  for (int offset=0; offset<=255; offset++){
+    dumpJuliaBufferToDisplay(*myColorMap, offset);
   }
+  tft.setTextColor(TFT_BLUE, TFT_BLUE); // Do not plot the background colour
+  tft.drawString(String(" Zoom = ") + zoom, 0, 0, 2);  // Draw text using font 2
+  tft.drawString(String(" t = ") + t + " ms", 0, 16, 2);
 
   zoom *= 1.5;
   if (zoom > 100) zoom = 0.5;
