@@ -1,9 +1,10 @@
 #include <Arduino.h>
-// Julia Fractal set in C optimized by using fixed-point arithmetic (Q40.24) and using doublebuffer, tested on ESP32C3 (supermini).
+// Julia Fractal set in C optimized by using fixed-point arithmetic (Q16.24), tested on ESP32C3 (supermini)
 // We use 24 bits for the fractional part, as using Q16.16 works ok for small zoom levels but shows artifacts at highest ones.
 // Trying to use Q8.24 with int32_t shows a bad behavior, it seems to give not enouth space for the 'whole' part.
-// So we use Q40.24 with int64_t, which avoids this artifacts and does not imposes a very big overhead (1% at 0.50 zoom level,
-// 0.16% at 1.12 zoom level)
+// So we need Q16.24 which requires int64_t (from which we can not use the upper 24 bits, as they are to be lost during
+// shifting operations). With that, those artifacts are avoided. Furthermore, changing from int32_t to int64 does not imposes
+// a so big overhead (1% at 0.50 zoom level, 16% at 1.12 zoom level)
 //
 // Initially based on TFT_eSPI library example (which used floating point calculations) here:
 //   https://github.com/Bodmer/TFT_eSPI/blob/master/examples/Generic/Julia_Set/Julia_Set.ino
