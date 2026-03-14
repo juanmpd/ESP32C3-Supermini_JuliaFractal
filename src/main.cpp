@@ -113,7 +113,7 @@ void computeJuliaWithFixedPoint(float fc_r, float fc_i, float zoom) {
     }
 }
 
-void dumpJuliaBufferToDisplay(ColorMap& colorMap, uint8_t offset = 0) {
+void dumpJuliaBufferToDisplay(ColorMap& colorMap, uint16_t offset = 0) {
   uint16_t *pDisplayBuffer = DISPLAY_BUFFER;
   uint8_t *pJuliaBuffer = JULIA_BUFFER;
   for (int i=WIDTH*HEIGHT; i>0; i--) {
@@ -155,6 +155,9 @@ void setup() {
 
   myColorMap = new ColorMap(tft);
   myColorMap->initializeWithDefaultGradient();
+  myColorMap->addGradientTo(TFT_SKYBLUE, 85);
+  myColorMap->addGradientTo(TFT_GREENYELLOW, 85);
+  myColorMap->addGradientToCloseLoop(85);
 }
 
 static float zoom = 0.5;
@@ -169,7 +172,7 @@ void loop() {
   computeJuliaWithFixedPoint(-0.8, +0.156, zoom);
   unsigned long t = millis() - t0;
 
-  for (int offset=0; offset<=255; offset++){
+  for (int offset=0; offset < myColorMap->getMapSize(); offset++){
     dumpJuliaBufferToDisplay(*myColorMap, offset);
   }
   tft.setTextColor(TFT_BLUE, TFT_BLUE); // Do not plot the background colour

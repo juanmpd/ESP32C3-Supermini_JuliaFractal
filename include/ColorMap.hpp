@@ -13,6 +13,7 @@ public:
     void addGradientTo(Color targetColor, uint16_t steps);
     void addGradientToCloseLoop(uint16_t steps);
     virtual Color getColor(uint16_t index) const;
+    uint16_t getMapSize() const { return mapSize; }
 
 protected:
     uint16_t mapSize;

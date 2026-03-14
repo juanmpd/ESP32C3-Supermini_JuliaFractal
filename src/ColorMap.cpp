@@ -40,6 +40,11 @@ void ColorMap::initializeWithDefaultGradient() {
 }
 
 void ColorMap::addGradientTo(Color targetColor, uint16_t steps) {
+    if (mapSize + steps > sizeof(colorMap) / sizeof(Color)) {
+        tft.setTextColor(TFT_BLUE, TFT_BLUE);
+        tft.drawString(String("Not enough space to add the gradient"), 0, 0, 2);
+        return;
+    }
     Color lastColor = colorMap[mapSize - 1];
     for (uint16_t i = 1; i <= steps; ++i) {
         uint8_t r = ((lastColor >> 11) & 0x1F) + (((targetColor >> 11) & 0x1F) - ((lastColor >> 11) & 0x1F)) * i / steps;
