@@ -154,16 +154,17 @@ void setup() {
   }
 
   myColorMap = new ColorMap(tft);
-  myColorMap->reset(tft.color565(255, 255, 255));
-  myColorMap->addGradientTo(tft.color565(255, 0, 0), 85);
-  myColorMap->addGradientTo(tft.color565(255, 128, 0), 85);
-  myColorMap->addGradientTo(tft.color565(0, 128, 0), 85);
-  myColorMap->addGradientTo(tft.color565(0, 255, 255), 85);
-  myColorMap->addGradientTo(tft.color565(0, 0, 255), 85);
-  myColorMap->addGradientTo(tft.color565(255, 0, 255), 85);
-  myColorMap->addGradientTo(tft.color565(255, 255, 255), 85);
-  myColorMap->addGradientTo(tft.color565(0,0,0), 85);
-  myColorMap->addGradientToCloseLoop(85);
+  myColorMap->reset(        tft.color565(  0,   0,   0));
+  myColorMap->addGradientTo(tft.color565(255,   0,   0), 16);
+  myColorMap->addGradientTo(tft.color565(255, 128,   0), 16);
+  myColorMap->addGradientTo(tft.color565(255, 255,   0), 32);
+  myColorMap->addGradientTo(tft.color565(128, 255,   0), 32);
+  myColorMap->addGradientTo(tft.color565(  0, 255, 128), 32);
+  myColorMap->addGradientTo(tft.color565(  0, 128, 255), 32);
+  myColorMap->addGradientTo(tft.color565(  0,   0, 255), 32);
+  myColorMap->addGradientTo(tft.color565(128,   0, 255), 32);
+  myColorMap->addGradientTo(tft.color565(255,   0, 128), 30);
+  myColorMap->addGradientTo(tft.color565(   0,  0,   0),  1);
 }
 
 static float zoom = 0.5*1.5;
