@@ -4,7 +4,7 @@
 // Trying to use Q8.24 with int32_t shows a bad behavior, it seems to give not enouth space for the 'whole' part.
 // So we need Q16.24 which requires int64_t (from which we can not use the upper 24 bits, as they are to be lost during
 // shifting operations). With that, those artifacts are avoided. Furthermore, changing from int32_t to int64 does not imposes
-// a so big overhead (1% at 0.50 zoom level, 16% at 1.12 zoom level)
+// a so big overhead (1% at 0.5 zoom level, 5% at 1.0 zoom level, 16% at 1.12 zoom level)
 //
 // Initially based on TFT_eSPI library example (which used floating point calculations) here:
 //   https://github.com/Bodmer/TFT_eSPI/blob/master/examples/Generic/Julia_Set/Julia_Set.ino
@@ -29,8 +29,6 @@ uint16_t *DISPLAY_BUFFER;
 // FIXED POINT ARITHMETIC SUPPORT -----------------------------------------------------------
 //
 
-// We’ll use the Q40.24 fixed‑point format (64‑bit) instead of Q16.16 (32‑bit).
-// It’s about 5% slower at 100% zoom, but provides much higher precision and avoids artifacts at deep zoom levels.
 typedef int64_t fixed;
 #define FIX_SHIFT   24
 #define FIX_ONE     (1 << FIX_SHIFT)
@@ -148,6 +146,7 @@ void setup() {
     tft.setTextColor(TFT_BLUE, TFT_BLUE); // Do not plot the background colour
     tft.drawString("Could not allocate memory", 0, 0, 2);  // Draw text using font 2
     tft.drawString(String("Free heap: ") + ESP.getFreeHeap(), 0, 16, 2);
+    delay(500);
   } else {
     memset(DISPLAY_BUFFER, 0, dispBufferSize);
     memset(JULIA_BUFFER, 0, juliaBufferSize);
