@@ -52,6 +52,8 @@ ColorMap *myColorMap;
 //
 
 uint8_t *JULIA_BUFFER;
+uint8_t *JULIA_BUFFER2;
+
 void computeJuliaWithFixedPoint(float fc_r, float fc_i, float zoom) {
     fixed c_r = float_to_fixed(fc_r);
     fixed c_i = float_to_fixed(fc_i);
@@ -124,14 +126,23 @@ void dumpJuliaBufferToDisplay(ColorMap& colorMap, uint16_t offset = 0) {
 // INITIAL SETUP AND LOOP BODY --------------------------------------------------------------
 // 
 
-void setup() {
+
+
+static bool initialized = false;
+
+void initializeIfNeeded() {
+  if (initialized) return;
+  int fheap1 = ESP.getFreeHeap();
   // TFT initialization
   tft.begin();
+  int fheap2 = ESP.getFreeHeap();
   WIDTH = tft.height();
   HEIGHT = tft.width();
   tft.setSwapBytes(true);
   tft.setRotation(3);
+  int fheap3 = ESP.getFreeHeap();
   tft.fillScreen(TFT_BLACK);
+  int fheap4 = ESP.getFreeHeap();
   ledcAttach(TFT_BL, 5000, 8);  // Frecuencia 5 kHz, resolución 8 bits (0–255)
   ledcWrite(TFT_BL, 255);        // 0-255 Brightness value for the display
 
@@ -140,13 +151,24 @@ void setup() {
   int dispBufferSize = WIDTH * HEIGHT * sizeof(uint16_t);
   int juliaBufferSize = WIDTH * HEIGHT * sizeof(uint8_t);
   DISPLAY_BUFFER = (uint16_t*) malloc(dispBufferSize);
-  JULIA_BUFFER = (uint8_t*) malloc(juliaBufferSize); 
-  if (!DISPLAY_BUFFER || !JULIA_BUFFER) {
+  int fheap5 = ESP.getFreeHeap();
+  JULIA_BUFFER  = (uint8_t*) malloc(juliaBufferSize); 
+  int fheap6 = ESP.getFreeHeap();
+  JULIA_BUFFER2 = (uint8_t*) malloc(juliaBufferSize); 
+  int fheap7 = ESP.getFreeHeap();
+  if (!DISPLAY_BUFFER || !JULIA_BUFFER || !JULIA_BUFFER2) {
     // Memory could not be allocated. Maybe it is fragmented
     tft.setTextColor(TFT_BLUE, TFT_BLUE); // Do not plot the background colour
-    tft.drawString("Could not allocate memory", 0, 0, 2);  // Draw text using font 2
-    tft.drawString(String("Free heap: ") + ESP.getFreeHeap(), 0, 16, 2);
-    delay(500);
+    int y = 0;
+    tft.drawString("Could not allocate memory", 0, 16*y++, 2);  // Draw text using font 2
+    tft.drawString(String("Free heap 1: ") + fheap1, 0, 16*y++, 2);
+    tft.drawString(String("Free heap 2: ") + fheap2, 0, 16*y++, 2);
+    tft.drawString(String("Free heap 3: ") + fheap3, 0, 16*y++, 2);
+    tft.drawString(String("Free heap 4: ") + fheap4, 0, 16*y++, 2);
+    tft.drawString(String("Free heap 5: ") + fheap5, 0, 16*y++, 2);
+    tft.drawString(String("Free heap 6: ") + fheap6, 0, 16*y++, 2);
+    tft.drawString(String("Free heap 7: ") + fheap7, 0, 16*y++, 2);
+    delay(10000);
   } else {
     memset(DISPLAY_BUFFER, 0, dispBufferSize);
     memset(JULIA_BUFFER, 0, juliaBufferSize);
@@ -164,13 +186,22 @@ void setup() {
   myColorMap->addGradientTo(tft.color565(128,   0, 255), 32);
   myColorMap->addGradientTo(tft.color565(255,   0, 128), 30);
   myColorMap->addGradientTo(tft.color565(   0,  0,   0),  1);
+
+  initialized = true;
+}
+
+void setup() {
+  Serial.begin(115200);
 }
 
 static float zoom = 0.5*1.5;
 void loop() {
+  initializeIfNeeded();
+
   if (!DISPLAY_BUFFER || !JULIA_BUFFER) {
     // Memory could not be allocated. Maybe it is fragmented
     delay(100000);  // We'll actually be stuck in the loop here, so this delay is only not to have the CPU working too much...
+    return;
   }
 
   // Draw Julia Fractal
