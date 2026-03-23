@@ -173,22 +173,40 @@ void loop() {
     delay(100000);  // We'll actually be stuck in the loop here, so this delay is only not to have the CPU working too much...
   }
 
-  // Draw Julia Fractal
-  unsigned long t0 = millis();
-  computeJuliaWithFixedPoint(-0.8, +0.156, zoom);
-  unsigned long t = millis() - t0;
+  float cr_ini = -0.8, ci_ini = 0.156;
+  float cr_fin = -0.4, ci_fin = 0.6;
+  int STEPS = 300, MIN_STEP = 0, MAX_STEP = 90;
 
-  for (int offset=0; offset < myColorMap->getMapSize(); offset++){
-    dumpJuliaBufferToDisplay(*myColorMap, offset);
-    /*
-      tft.setTextColor(TFT_BLUE, TFT_WHITE, true);
-      tft.drawString(String(" Zoom = ") + zoom, 0, 0, 2);  // Draw text using font 2
-      tft.drawString(String(" Color offset = ") + offset, 0, 16, 2);  // Draw text using font 2
-      tft.drawString(String(" t = ") + t + " ms", 0, 32, 2);
-      delay(1000);
-    */
+  int i = MIN_STEP;
+  while (true) {
+    // Calcular c_r y c_i según i actual
+    float c_r = cr_ini + i * (cr_fin - cr_ini) / STEPS;
+    float c_i = ci_ini + i * (ci_fin - ci_ini) / STEPS;
+
+    // Draw Julia Fractal
+    unsigned long t0 = millis();
+    computeJuliaWithFixedPoint(c_r, c_i, zoom);
+    unsigned long t = millis() - t0;
+
+    // Show with changing colour map
+    for (int offset=0; offset < myColorMap->getMapSize(); offset++){
+      dumpJuliaBufferToDisplay(*myColorMap, offset);
+      /*
+        tft.setTextColor(TFT_BLUE, TFT_WHITE, true);
+        tft.drawString(String(" Zoom = ") + zoom, 0, 0, 2);  // Draw text using font 2
+        tft.drawString(String(" Color offset = ") + offset, 0, 16, 2);  // Draw text using font 2
+        tft.drawString(String(" t = ") + t + " ms", 0, 32, 2);
+        delay(1000);
+      */
+    }
+
+    // Reajustamos para siguiente iteración
+    i++;
+    if (i>MAX_STEP) {
+      i=MIN_STEP;
+      zoom *= 1.5;
+      if (zoom > 100) zoom = 0.5;
+    }
   }
 
-  zoom *= 1.5;
-  if (zoom > 100) zoom = 0.5;
 }
