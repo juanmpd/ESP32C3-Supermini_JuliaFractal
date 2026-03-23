@@ -120,6 +120,33 @@ void dumpJuliaBufferToDisplay(ColorMap& colorMap, uint16_t offset = 0) {
   tft.pushImage(0, 0, WIDTH, HEIGHT, DISPLAY_BUFFER);
 }
 
+uint32_t histograma[256];
+bool esMinimamenteVariado() {
+  // Consideramos que el dibujo en JULIA_BUFFER es feo si no tiene variedad mínima.
+  // Esto lo necesitamos porque para algunos valores de parámetros y zoom, no se ve
+  // casi nada o nada, sobre todo cuando se hace zoom grande en figuras donde precisamente
+  // el centro está vacío.
+
+  // Limpiar histograma
+  uint32_t *pHisto = histograma;
+  for (int i=0; i<256; i++) {
+    *pHisto++ = 0;
+  }
+  // Calcular histograma
+  uint8_t *pJuliaBuffer = JULIA_BUFFER;
+  for (int i=WIDTH*HEIGHT; i>0; i--) {
+    histograma[*pJuliaBuffer++]++;
+  }
+  // Contar cuantos distintos con un número mínimo de ocurrencias
+  int variedad = 0;
+  pHisto = histograma;
+  for (int i=0; i<256; i++) {
+    if (*pHisto++ > 5) variedad++;
+  }
+  // Consideramos suficientemente bonito si hay esta variedad mínima
+  return variedad >= 8;
+}
+
 //
 // INITIAL SETUP AND LOOP BODY --------------------------------------------------------------
 // 
@@ -202,16 +229,19 @@ void loop() {
     computeJuliaWithFixedPoint(c_r, c_i, zoom);
     unsigned long t = millis() - t0;
 
-    // Show with changing colour map
-    for (int offset=0; offset < myColorMap->getMapSize(); offset++){
-      dumpJuliaBufferToDisplay(*myColorMap, offset);
-      /*
-        tft.setTextColor(TFT_BLUE, TFT_WHITE, true);
-        tft.drawString(String(" Zoom = ") + zoom, 0, 0, 2);  // Draw text using font 2
-        tft.drawString(String(" Color offset = ") + offset, 0, 16, 2);  // Draw text using font 2
-        tft.drawString(String(" t = ") + t + " ms", 0, 32, 2);
-        delay(1000);
-      */
+    // Obtener histograma. Si los parámetros dan lugar a algo demasiado soso, lo omitiremos
+    if (esMinimamenteVariado()) {
+      // Show with changing colour map
+      for (int offset=0; offset < myColorMap->getMapSize(); offset++){
+        dumpJuliaBufferToDisplay(*myColorMap, offset);
+        /*
+          tft.setTextColor(TFT_BLUE, TFT_WHITE, true);
+          tft.drawString(String(" Zoom = ") + zoom, 0, 0, 2);  // Draw text using font 2
+          tft.drawString(String(" Color offset = ") + offset, 0, 16, 2);  // Draw text using font 2
+          tft.drawString(String(" t = ") + t + " ms", 0, 32, 2);
+          delay(1000);
+        */
+      }
     }
 
     // Reajustamos para siguiente iteración
