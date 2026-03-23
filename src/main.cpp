@@ -177,6 +177,20 @@ void loop() {
   float cr_fin = -0.4, ci_fin = 0.6;
   int STEPS = 300, MIN_STEP = 0, MAX_STEP = 90;
 
+  // Primero una secuencia sin cambiar colores, sólo parametros, y zoom fijo
+  for (int i=MIN_STEP; i<MAX_STEP; i++) {
+    // Calcular c_r y c_i según i actual
+    float c_r = cr_ini + i * (cr_fin - cr_ini) / STEPS;
+    float c_i = ci_ini + i * (ci_fin - ci_ini) / STEPS;
+
+    // Draw Julia Fractal
+    unsigned long t0 = millis();
+    computeJuliaWithFixedPoint(c_r, c_i, zoom);
+    unsigned long t = millis() - t0;
+    dumpJuliaBufferToDisplay(*myColorMap);
+  }
+
+  // Ahora secuencia cambinado colores, luego parámetros, y luego zoom
   int i = MIN_STEP;
   while (true) {
     // Calcular c_r y c_i según i actual
