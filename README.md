@@ -1,5 +1,7 @@
 This is a simple demo based on Julia set fractal, just done for the fun and challenge of it.
 
+[![Demo del fractal](./demo.gif)](https://www.reddit.com/r/esp32/comments/1s8seba/poc_julia_set_fractal_realtime_generation_on)
+
 I purchased an ESP32-C3 Supermini and a ST7789V display, just because they were so cheap I found it funny to have them to play with.
 
 I've chosen the pin assignment so I can kind of plug-and-play the display directly over the microcontroller on a protoboard without any cables at all. So, I can assemble and disassemble it quite quickly.
