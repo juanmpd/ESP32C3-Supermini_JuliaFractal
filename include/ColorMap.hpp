@@ -1,11 +1,11 @@
 #pragma once
 #include <cstdint>
-#include <TFT_eSPI.h>
+#include <LGFX.hpp>
 
 class ColorMap {
 public:
     using Color = uint16_t; // Assuming 16-bit color representation (e.g., RGB565)
-    ColorMap(TFT_eSPI& tft);
+    ColorMap(LGFX& tft);
     virtual ~ColorMap();
 
     void reset(Color initialColor);
@@ -18,5 +18,5 @@ public:
 protected:
     uint16_t mapSize;
     Color colorMap[1024];
-    TFT_eSPI& tft;
+    LGFX& tft;
 };

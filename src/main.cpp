@@ -16,11 +16,11 @@
 //    0.50            4.4s                        0.26s
 //    1.12           14.7s                        0.89s
 
-#include <TFT_eSPI.h>       // Hardware-specific library
+#include <LGFX.hpp>       // Hardware-specific library
 
 #include "ColorMap.hpp"
 
-TFT_eSPI tft = TFT_eSPI();  // Invoke custom library
+LGFX tft;
 static int WIDTH;
 static int HEIGHT;
 uint16_t *DISPLAY_BUFFER;
@@ -117,7 +117,7 @@ void dumpJuliaBufferToDisplay(ColorMap& colorMap, uint16_t offset = 0) {
   for (int i=WIDTH*HEIGHT; i>0; i--) {
     *pDisplayBuffer++ = colorMap.getColor((offset+*pJuliaBuffer++));
   }
-  tft.pushImage(0, 0, WIDTH, HEIGHT, DISPLAY_BUFFER);
+  tft.pushImageDMA(0, 0, WIDTH, HEIGHT, DISPLAY_BUFFER);
 }
 
 uint32_t histograma[256];
@@ -152,6 +152,8 @@ bool esMinimamenteVariado() {
 // 
 
 void setup() {
+  Serial.begin(115200);
+
   // TFT initialization
   tft.begin();
   WIDTH = tft.height();

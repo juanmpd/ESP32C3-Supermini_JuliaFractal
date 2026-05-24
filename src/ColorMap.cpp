@@ -1,9 +1,9 @@
 #pragma once
 #include <cstdint>
 #include "ColorMap.hpp"
-#include <TFT_eSPI.h>
+#include <LGFX.hpp>
 
-ColorMap::ColorMap(TFT_eSPI& tft) : tft(tft) {
+ColorMap::ColorMap(LGFX& tft) : tft(tft) {
     reset(TFT_BLACK);
 }
 
